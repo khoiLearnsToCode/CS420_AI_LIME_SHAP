@@ -1,51 +1,123 @@
 ## Slide 1
 Hello everyone. We are Hoàng, Khôi and Việt, and our topic is LIME and SHAP, two popular methods for explaining the predictions of a machine learning model.
 
-Our question is 'If a model is accurate, can we trust its explanation?' To find out, we tested LIME and SHAP on a breast-cancer classifier and asked three questions. Firstly, do the two methods agree? Secondly, do they give the same answer every time we run them? And thirdly, do the features they pick actually matter to the model?
+Our question is *'If a model is accurate, can we trust its explanation?'* 
+To find out, we tested LIME and SHAP methods on a breast-cancer classifier and asked three questions:
+**One,** do the two methods agree? 
+**Two,** do they give the same answer every time we run them? 
+**And three,** do the features they pick actually matter to the model?
 
-Here is a preview. This is one tumour that our Random Forest got wrong. It says malignant with probability zero point seven four five, but the tumour is benign. On the left are LIME's top five features, and on the right are SHAP's top five. Only two of them match, mean area and mean radius. So for the same wrong prediction, the two methods tell different stories. The rest of the talk explains why, and how often this happens.
+This is one tumour that our **Random Forest** got wrong. 
+
+It says **malignant** with probability zero point seven fourty five, but the tumour is benign. 
+
+On the left are **LIME's** top five **explanatory features**, and on the right are SHAP's top five. 
+
+Only two of them match, which are **mean area** and **mean radius**. 
+
+So for the same wrong prediction, the two methods tell different stories. 
+
+Our presentation will explain why, and how often this happens.
 
 
 ## Slide 2
 
 We judge an explanation on three things, taken from the survey by Mersha and colleagues.
 
-Firstly, it should be useful. It should show which features push the prediction up or down.
+**Firstly,** it should be useful. It should show which features push the prediction up or down.
 
-Secondly, it should be stable. It should stay the same when we only change the random seed or the background data.
+**Secondly,** it should be stable. It should stay the same when we only change the random seed or the background data.
 
-Thirdly, it should be faithful. If we remove the features it calls important, the prediction should change a lot.
+**Thirdly,** it should be faithful. If we remove the features it calls important, the prediction should change a lot.
 
-Our data is the Breast Cancer Wisconsin dataset, with five hundred sixty-nine tumours and thirty features. We trained two models. The first is Logistic Regression, with ninety-eight point two percent test accuracy. The second is Random Forest, with ninety-five point six percent. Both explainers explain the probability of malignant. LIME uses five thousand samples, and KernelSHAP uses one hundred background rows.
+Our data is the Breast Cancer Wisconsin dataset, with five hundred sixty-nine tumours and thirty features. 
 
-We picked three test tumours. Firstly, a confidently correct one, where both models say malignant with probability one. Secondly, a borderline one, which Logistic Regression gets wrong. Thirdly, a misclassified one, which Random Forest gets wrong. That is the tumour from the title slide. We chose these because explanations matter most when the model is unsure or wrong.
+We trained two models. 
+
+**The first model** is Logistic Regression, with ninety-eight point two percent test accuracy.
+
+**The second model** is Random Forest, with ninety-five point six percent. 
+
+Both explainers explain the probability of malignant. 
+
+**LIME** uses five thousand samples, and **KernelSHAP** uses one hundred background rows.
+
+We picked **three** test tumours. 
+
+**The first one** is a confidently correct case, where both models say malignant with probability of **100%**. 
+
+**The second one** is a borderline case, which the model has classified correctly, but the probability is **around 0.5** 
+
+**The last one** is a misclassified case, which the model was totally wrong. 
+
+We chose these because explanations matter most when the model is unsure or wrong.
 
 
 ## Slide 3
 
-LIME explains one prediction at a time, and it has two key properties. Firstly, it is post-hoc, so it runs after training. Secondly, it is model-agnostic, so it only calls the model and never looks inside it.
+**LIME** explains one prediction at a time, and it has two key properties. 
+**Firstly,** it is **post-hoc**, so it runs after classifier model's training. 
+**Secondly,** it is **model-agnostic**, so it works with any models and never looks inside it.
 
-The idea is that close to one input, even a complex model looks almost linear. So LIME works in three steps, shown here on the image of the car. Firstly, it creates many slightly changed copies of the input. For an image, it greys out some regions. Secondly, it asks the model for a prediction on each copy, here the probability of "car". Thirdly, it fits a small linear model to those predictions, and copies closer to the original count more.
+Their idea is simple. 
+A complex model can be very curved overall, but if we zoom in on just one input, it looks almost like a straight line. 
+So LIME works in three steps, shown here on the image of the car. 
 
-That is the formula at the top. We look for the simple model g that matches f best near x. Pi is the weight, and it gets smaller with distance. The important setting is sigma, the kernel width. It decides what "near" means. The coefficients of g are the explanation.
+**Firstly,** it creates many slightly changed copies of the input. For an image, it greys out some regions. 
+
+**Secondly,** it asks the model for a prediction on each copy, here the probability of "car". 
+
+**Finally,** it fits a small **linear model** to those predictions, and copies closer to the original count more.
+
+That is the formula at the top. 
+We look for the simple model *g* that matches classifier model *f* best near x. 
+**Pi** is the weight, and it gets smaller with distance. 
+The important setting is **sigma**, which is the kernel width. It decides what *near* means. 
+The coefficients of the model *g* are the explanation.
 
 
 ## Slide 4
 
-SHAP comes from game theory. Think of the features as players in a team, and the prediction as the prize. The Shapley value, phi, splits the prize fairly. For each feature, it averages how much that feature adds across all possible groups of the other features. That is the long sum in the formula.
+SHAP method comes from game theory. 
 
-The key result is Theorem 1 of Lundberg and Lee. It says Shapley values are the only explanation of this additive form with three properties. Firstly, local accuracy, which means the parts add up exactly to the prediction. Secondly, missingness, which means a feature that is missing gets zero. Thirdly, consistency, which means that if the model relies more on a feature, its value never goes down.
+Think of the features as players in a team, and the prediction as the prize. 
 
-Here is how to read the figure. We start from phi zero, the average prediction on the background data. Each feature then pushes the prediction up or down, and the arrows end exactly at the model's output.
+The Shapley value, which is **phi**, splits the prize fairly. 
+
+For each feature, it averages how much that feature adds across all possible groups of the other features. 
+
+That is the long sum in the formula.
+
+The key result is Theorem 1 of Lundberg and Lee. 
+
+It says Shapley values are the only explanation of this additive form with three properties. 
+**Properties 1,** local accuracy, which means the parts add up exactly to the prediction. 
+**Properties 2,** missingness, which means a feature that is missing gets zero value. 
+**Properties 3,** consistency, which means that if the model relies more on a feature, its value never goes down.
+
+For this figure, to read it we start from phi zero, the average prediction on the background data. 
+
+Each feature then pushes the prediction up or down, and the arrows end exactly at the model's output.
 
 
 ## Slide 5
 
-These two methods are closely connected. LIME has two weak points. Firstly, its kernel and sigma are picked by heuristics, so its weights don't have to add up to the prediction. Secondly, the LIME library splits each feature into value ranges, so a LIME weight refers to a range, not to a single value.
+These two methods are closely connected. 
 
-KernelSHAP uses the same recipe as LIME, but it chooses the kernel and the loss so that the result is exactly the Shapley value. In this figure from the SHAP paper, LIME, in green, settles on a value that is different from the true Shapley value, in black. KernelSHAP, in blue, reaches it.
+**LIME** has two weak points. 
+**Firstly,** its kernel and sigma are picked by heuristics, so its weights don't have to add up to the prediction. 
+**Secondly,** the LIME library splits each feature into value ranges, so a LIME weight refers to a range, not to a single value.
 
-But KernelSHAP has its own costs. Firstly, it assumes the features are independent. Secondly, it depends on the background data. And thirdly, it is slower.
+**KernelSHAP** uses the same recipe as LIME, but it chooses the kernel and the loss so that the result is exactly the Shapley value. 
+
+In this figure from the SHAP paper, LIME, which is in green, settles on a value that is different from the true Shapley value, which is in black. 
+
+**KernelSHAP,** in blue, reaches it.
+
+But **KernelSHAP** has its own costs. 
+**One,** it assumes the features are independent. 
+**Two,** it depends on the background data. 
+**And finally,** it is slower than LIME.
 
 
 ## Slide 6
